@@ -33,6 +33,7 @@
     "docs:webhooks:plan": "tsx scripts/sync-docs-webhooks.ts --dry-run",
     "docs:webhooks:sync": "tsx scripts/sync-docs-webhooks.ts",
     "docs:links:check": "tsx scripts/check-docs-menu-links.ts",
+    "docs:snapshot": "tsx scripts/build-docs-snapshot.ts",
     "husky": "pnpm run format && pnpm run test",
     "pretest": "pnpm run content:build",
     "test": "run-p test:tsc test:lint test:unit",

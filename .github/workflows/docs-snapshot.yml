@@ -1,0 +1,56 @@
+name: Docs Snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-snapshot
+  cancel-in-progress: true
+
+jobs:
+  docs-snapshot:
+    name: Refresh docs snapshot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: true
+
+      - name: Setup Tools
+        uses: tanstack/config/.github/setup@e4b48f16568324f76f467aa4c2aac2f05db632c3 # main
+
+      - name: Build docs snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm docs:snapshot
+
+      - name: Open or update snapshot PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="chore/docs-snapshot"
+          if [[ -z $(git status --porcelain public/docs-snapshot) ]]; then
+            echo "No docs snapshot changes"
+            exit 0
+          fi
+
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git checkout -B "$branch"
+          git add public/docs-snapshot
+          git commit -m "chore: refresh docs snapshot"
+          git push --force-with-lease origin "$branch"
+
+          if [[ -z $(gh pr list --head "$branch" --state open --json number --jq '.[0].number') ]]; then
+            gh pr create \
+              --head "$branch" \
+              --title "chore: refresh docs snapshot" \
+              --body "Daily rebuild of the static docs snapshot. Request-time rendering reads these pre-parsed files instead of fetching GitHub or parsing markdown."
+          fi

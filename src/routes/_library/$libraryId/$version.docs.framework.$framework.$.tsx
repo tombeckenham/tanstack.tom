@@ -8,6 +8,7 @@ import { seo } from '~/utils/seo'
 import { ogImageUrl } from '~/utils/og'
 import { Doc } from '~/components/Doc'
 import { buildDocsRedirectHref, loadDocsRoute } from '~/utils/docs'
+import { toHtmlDocsPage } from '~/utils/docs-snapshot'
 import { getBranch, getLibrary } from '~/libraries'
 import { capitalize } from '~/utils/utils'
 import { DocContainer } from '~/components/DocContainer'
@@ -55,7 +56,7 @@ export const Route = createFileRoute(
       })
     }
 
-    return result.doc
+    return toHtmlDocsPage(result.doc)
   },
   component: Docs,
   headers: ({ params }) => {
@@ -85,7 +86,7 @@ export const Route = createFileRoute(
 })
 
 function Docs() {
-  const { content, filePath, title } = Route.useLoaderData()
+  const { content, document, filePath, title } = Route.useLoaderData()
   const versionMatch = useMatch({ from: '/_library/$libraryId/$version' })
   const config = versionMatch.loaderData?.config
   const { version, libraryId, framework } = Route.useParams()
@@ -99,6 +100,7 @@ function Docs() {
         key={filePath}
         title={title}
         content={content}
+        document={document}
         repo={library.repo}
         branch={branch}
         filePath={filePath}

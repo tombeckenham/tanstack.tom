@@ -3,6 +3,7 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import removeMarkdown from 'remove-markdown'
 import * as v from 'valibot'
+import { extractDocsKeywords, type DocsPage } from './docs-snapshot'
 import { extractFrameworksFromMarkdown } from './markdown/filterFrameworkContent'
 import { buildRedirectManifest, type RedirectManifestEntry } from './redirects'
 import { isValidRepoPath, MAX_REPO_PATH_LENGTH } from './repo-path'
@@ -118,6 +119,10 @@ We are having trouble fetching this document from GitHub right now. Please try a
 
 const loadDocumentsServerModule = createServerOnlyFn(
   () => import('./documents.server'),
+)
+
+const loadDocsSnapshotServerModule = createServerOnlyFn(
+  () => import('./docs-snapshot.server'),
 )
 
 const loadGitHubContentCacheServerModule = createServerOnlyFn(
@@ -310,6 +315,13 @@ export const fetchDocsManifest = createServerFn({ method: 'GET' })
   .validator(docsManifestInput)
   .handler(async ({ data }) => {
     const { repo, branch, docsRoot } = data
+    const { readDocsSnapshotManifest } = await loadDocsSnapshotServerModule()
+    const snapshot = await readDocsSnapshotManifest(repo, branch)
+
+    if (snapshot) {
+      return snapshot
+    }
+
     const [{ shouldUseLocalDocsFiles }, { getCachedDocsArtifact }] =
       await Promise.all([
         loadDocumentsServerModule(),
@@ -335,6 +347,13 @@ export const fetchDocsPathManifest = createServerFn({ method: 'GET' })
   .validator(docsManifestInput)
   .handler(async ({ data }) => {
     const { repo, branch, docsRoot } = data
+    const { readDocsSnapshotManifest } = await loadDocsSnapshotServerModule()
+    const snapshot = await readDocsSnapshotManifest(repo, branch)
+
+    if (snapshot) {
+      return snapshot
+    }
+
     const [{ shouldUseLocalDocsFiles }, { getCachedDocsArtifact }] =
       await Promise.all([
         loadDocumentsServerModule(),
@@ -401,8 +420,18 @@ export const fetchDocsRedirect = createServerFn({ method: 'GET' })
 
 export const fetchDocs = createServerFn({ method: 'GET' })
   .validator(repoFileInput)
-  .handler(async ({ data }: { data: RepoFileRequest }) => {
+  .handler(async ({ data }: { data: RepoFileRequest }): Promise<DocsPage> => {
     const { repo, branch, filePath } = data
+    const { readDocsSnapshot } = await loadDocsSnapshotServerModule()
+    const snapshot = await readDocsSnapshot(repo, branch, filePath)
+
+    if (snapshot) {
+      setDocsCacheHeaders(
+        'public, max-age=86400, stale-while-revalidate=604800',
+      )
+      return snapshot
+    }
+
     const file = await readRepoFileOrFallback(repo, branch, filePath)
 
     if (!file) {
@@ -413,7 +442,7 @@ export const fetchDocs = createServerFn({ method: 'GET' })
     const frontMatter = extractFrontMatter(file)
     const description =
       frontMatter.userDescription ?? removeMarkdown(frontMatter.excerpt ?? '')
-    const keywords = extractFrontMatterKeywords(frontMatter.data.keywords)
+    const keywords = extractDocsKeywords(frontMatter.data.keywords)
 
     setDocsCacheHeaders('public, max-age=60, stale-while-revalidate=60')
 
@@ -427,24 +456,6 @@ export const fetchDocs = createServerFn({ method: 'GET' })
       frontmatter: frontMatter.data,
     }
   })
-
-function extractFrontMatterKeywords(value: unknown): string | undefined {
-  if (Array.isArray(value)) {
-    const normalized = value
-      .filter((item): item is string => typeof item === 'string')
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0)
-
-    return normalized.length > 0 ? normalized.join(', ') : undefined
-  }
-
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    return trimmed.length > 0 ? trimmed : undefined
-  }
-
-  return undefined
-}
 
 export const fetchFile = createServerFn({ method: 'GET' })
   .validator(repoFileInput)
