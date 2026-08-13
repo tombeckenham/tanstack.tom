@@ -119,9 +119,9 @@ export const getTanstackDocsConfig = createServerFn({ method: 'GET' })
 
         setResponseHeaders(
           new Headers({
-            'Cache-Control': 'public, max-age=0, must-revalidate',
+            'Cache-Control': 'public, max-age=31536000, immutable',
             'Cloudflare-CDN-Cache-Control':
-              'public, max-age=300, stale-while-revalidate=300',
+              'public, max-age=31536000, immutable',
             'Cache-Tag': [
               'docs-config:all',
               `docs-config:${repo}`,
