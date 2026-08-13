@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-08-13T02:39:47.411Z",
+  "pageCount": 769,
+  "targets": [
+    {
+      "libraryId": "start",
+      "repo": "tanstack/router",
+      "branch": "main",
+      "docsRoot": "docs/start"
+    },
+    {
+      "libraryId": "query",
+      "repo": "tanstack/query",
+      "branch": "main",
+      "docsRoot": "docs"
+    },
+    {
+      "libraryId": "query",
+      "repo": "tanstack/query",
+      "branch": "v4",
+      "docsRoot": "docs"
+    },
+    {
+      "libraryId": "query",
+      "repo": "tanstack/query",
+      "branch": "v3",
+      "docsRoot": "docs"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { seo } from '~/utils/seo'
 import { ogImageUrl } from '~/utils/og'
 import { Doc } from '~/components/Doc'
 import { buildDocsRedirectHref, loadDocsRoute } from '~/utils/docs'
+import { toHtmlDocsPage } from '~/utils/docs-snapshot'
 import { findLibrary, getBranch, getLibrary } from '~/libraries'
 import { DocContainer } from '~/components/DocContainer'
 import { getDocsCacheHeaders } from '~/utils/docs-cache-headers'
@@ -52,7 +53,7 @@ export const Route = createFileRoute('/_library/$libraryId/$version/docs/$')({
       throw notFound()
     }
 
-    return result.doc
+    return toHtmlDocsPage(result.doc)
   },
   head: ({ loaderData, params }) => {
     const { libraryId, version, _splat: docsPath } = params
@@ -94,7 +95,7 @@ export const Route = createFileRoute('/_library/$libraryId/$version/docs/$')({
 
 function Docs() {
   const { version, libraryId, _splat } = Route.useParams()
-  const { content, filePath, title } = Route.useLoaderData()
+  const { content, document, filePath, title } = Route.useLoaderData()
   const versionMatch = useMatch({ from: '/_library/$libraryId/$version' })
   const config = versionMatch.loaderData?.config
   const library = getLibrary(libraryId)
@@ -106,6 +107,7 @@ function Docs() {
       <Doc
         title={title}
         content={content}
+        document={document}
         repo={library.repo}
         branch={branch}
         filePath={filePath}

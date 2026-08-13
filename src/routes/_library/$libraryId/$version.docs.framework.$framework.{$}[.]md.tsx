@@ -1,5 +1,6 @@
 import { findLibrary, getBranch } from '~/libraries'
 import { buildDocsMarkdownRedirectHref, loadDocsRoute } from '~/utils/docs'
+import { requireDocsMarkdown } from '~/utils/docs-snapshot'
 import { notFound, createFileRoute } from '@tanstack/react-router'
 import { getDocsCacheHeaders } from '~/utils/docs-cache-headers'
 import { getContentDispositionHeader } from '~/utils/http-response'
@@ -67,9 +68,10 @@ export const Route = createFileRoute(
         }
 
         const doc = result.doc
+        const markdown = requireDocsMarkdown(doc)
 
         // Filter framework-specific content using framework from URL path
-        const filteredContent = filterFrameworkContent(doc.content, {
+        const filteredContent = filterFrameworkContent(markdown, {
           framework,
           packageManager: pm,
           keepMarkers,

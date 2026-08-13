@@ -2,9 +2,9 @@ import { findLibrary, getBranch } from '~/libraries'
 import { docsContentNegotiationVaryHeader } from './http'
 
 const latestDocsCdnCacheControl =
-  'public, max-age=60, stale-while-revalidate=60'
+  'public, max-age=86400, stale-while-revalidate=604800'
 const versionedDocsCdnCacheControl =
-  'public, max-age=300, stale-while-revalidate=300'
+  'public, max-age=604800, stale-while-revalidate=604800'
 
 export function getDocsCacheHeaders({
   libraryId,
@@ -25,9 +25,7 @@ export function getDocsCacheHeaders({
     : ['docs:all']
 
   return {
-    'Cache-Control': isLatestVersion
-      ? 'public, max-age=60, must-revalidate'
-      : 'public, max-age=300, must-revalidate',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
     'Cloudflare-CDN-Cache-Control': isLatestVersion
       ? latestDocsCdnCacheControl
       : versionedDocsCdnCacheControl,

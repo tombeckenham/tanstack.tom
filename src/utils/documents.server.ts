@@ -33,7 +33,7 @@ type FrontMatterValue =
   | Array<FrontMatterValue>
   | { [key: string]: FrontMatterValue }
 
-type FrontMatterData = Record<string, FrontMatterValue | undefined> & {
+export type FrontMatterData = Record<string, FrontMatterValue | undefined> & {
   description: string
   title?: string
   ref?: string

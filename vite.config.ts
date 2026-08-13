@@ -322,6 +322,7 @@ export default defineConfig({
     localDocsDevFiles(),
     cloudflare({
       viteEnvironment: { name: 'ssr' },
+      configPath: process.env.WRANGLER_CONFIG,
     }),
     ...(shouldUseRedact
       ? [

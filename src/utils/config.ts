@@ -97,6 +97,12 @@ export const getTanstackDocsConfig = createServerFn({ method: 'GET' })
       data: { repo: string; branch: string; docsRoot: string }
     }) => {
       const { repo, branch, docsRoot } = data
+      const { readDocsSnapshotConfig } = await import('./docs-snapshot.server')
+      const snapshotConfig = await readDocsSnapshotConfig(repo, branch)
+
+      if (snapshotConfig !== null) {
+        return parseDocsConfig(JSON.stringify(snapshotConfig))
+      }
 
       let config: string | null
 

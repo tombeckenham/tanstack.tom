@@ -12,11 +12,12 @@ import { MarkdownContent } from '~/components/markdown'
 import type { ConfigSchema } from '~/utils/config'
 import { useLocalCurrentFramework } from './FrameworkSelect'
 import { useParams } from '@tanstack/react-router'
-import { parseSiteMarkdown } from '~/utils/markdown'
+import { parseSiteMarkdown, type SiteMarkdownDocument } from '~/utils/markdown'
 
 type DocProps = {
   title: string
-  content: string
+  content?: string
+  document?: SiteMarkdownDocument
   repo: string
   branch: string
   filePath: string
@@ -39,6 +40,7 @@ type DocProps = {
 export function Doc({
   title,
   content,
+  document,
   repo,
   branch,
   filePath,
@@ -53,7 +55,10 @@ export function Doc({
   footer,
   framework: frameworkProp,
 }: DocProps) {
-  const markdown = React.useMemo(() => parseSiteMarkdown(content), [content])
+  const markdown = React.useMemo(
+    () => document ?? parseSiteMarkdown(content ?? ''),
+    [content, document],
+  )
   const headings = markdown.headings
 
   // Get current framework from prop, URL params, or local storage
