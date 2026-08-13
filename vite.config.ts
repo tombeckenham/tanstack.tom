@@ -166,6 +166,7 @@ const serverBundledClientPackages = [
   '@tanstack/react-hotkeys',
   '@tanstack/react-pacer',
   '@tanstack/react-table',
+  'beautiful-mermaid',
   'zustand',
   /^@fingerprintjs\//,
 ]

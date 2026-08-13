@@ -20,11 +20,13 @@ export const loadDocs = async ({
   branch,
   docsRoot,
   docsPath,
+  preRenderMermaid,
 }: {
   repo: string
   branch: string
   docsRoot: string
   docsPath: string
+  preRenderMermaid?: boolean
 }) => {
   if (!branch || !docsRoot || !docsPath) {
     throw notFound({
@@ -43,6 +45,7 @@ export const loadDocs = async ({
         repo,
         branch,
         filePath: `${filePath}.md`,
+        preRenderMermaid,
       },
     })
   } catch (error) {
@@ -55,6 +58,7 @@ export const loadDocs = async ({
         repo,
         branch,
         filePath: `${filePath}/index.md`,
+        preRenderMermaid,
       },
     })
   }
@@ -176,6 +180,7 @@ export async function loadDocsRoute(opts: {
   docsPath: string
   docsRoot: string
   frameworks: Array<string>
+  preRenderMermaid?: boolean
   redirectFromPaths: Array<string>
   repo: string
 }): Promise<LoadDocsRouteResult> {
@@ -194,6 +199,7 @@ export async function loadDocsRoute(opts: {
         branch: opts.branch,
         docsRoot: opts.docsRoot,
         docsPath: resolution.docsPath,
+        preRenderMermaid: opts.preRenderMermaid,
       }),
     }
   } catch (error) {

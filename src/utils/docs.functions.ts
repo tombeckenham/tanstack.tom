@@ -4,6 +4,7 @@ import { setResponseHeader } from '@tanstack/react-start/server'
 import removeMarkdown from 'remove-markdown'
 import * as v from 'valibot'
 import { extractFrameworksFromMarkdown } from './markdown/filterFrameworkContent'
+import { hasMermaidFence } from './mermaid-ssr'
 import { buildRedirectManifest, type RedirectManifestEntry } from './redirects'
 import { isValidRepoPath, MAX_REPO_PATH_LENGTH } from './repo-path'
 import { removeLeadingSlash } from './utils'
@@ -21,6 +22,7 @@ type RepoFileRequest = {
   repo: string
   branch: string
   filePath: string
+  preRenderMermaid?: boolean
 }
 
 type RepoDirectoryRequest = {
@@ -64,6 +66,7 @@ const repoFileInput = v.object({
   repo: repoSchema,
   branch: branchSchema,
   filePath: repoPathSchema,
+  preRenderMermaid: v.optional(v.boolean()),
 })
 
 const repoDirectoryInput = v.object({
@@ -122,6 +125,10 @@ const loadDocumentsServerModule = createServerOnlyFn(
 
 const loadGitHubContentCacheServerModule = createServerOnlyFn(
   () => import('./github-content-cache.server'),
+)
+
+const loadMermaidServerModule = createServerOnlyFn(
+  () => import('./mermaid.server'),
 )
 
 function buildUnavailableFile(filePath: string) {
@@ -414,11 +421,15 @@ export const fetchDocs = createServerFn({ method: 'GET' })
     const description =
       frontMatter.userDescription ?? removeMarkdown(frontMatter.excerpt ?? '')
     const keywords = extractFrontMatterKeywords(frontMatter.data.keywords)
+    const content = await maybePreRenderMermaid(
+      frontMatter.content,
+      data.preRenderMermaid,
+    )
 
     setDocsCacheHeaders('public, max-age=60, stale-while-revalidate=60')
 
     return {
-      content: frontMatter.content,
+      content,
       title: frontMatter.data?.title ?? 'Content temporarily unavailable',
       description,
       keywords,
@@ -427,6 +438,18 @@ export const fetchDocs = createServerFn({ method: 'GET' })
       frontmatter: frontMatter.data,
     }
   })
+
+async function maybePreRenderMermaid(
+  content: string,
+  preRenderMermaid: boolean | undefined,
+) {
+  if (!preRenderMermaid || !hasMermaidFence(content)) {
+    return content
+  }
+
+  const { preRenderMermaidMarkdown } = await loadMermaidServerModule()
+  return preRenderMermaidMarkdown(content)
+}
 
 function extractFrontMatterKeywords(value: unknown): string | undefined {
   if (Array.isArray(value)) {
