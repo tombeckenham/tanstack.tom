@@ -23,6 +23,7 @@ import { normalizeRedirectFrom } from './redirects'
 import { isValidRepoPath } from './repo-path'
 import { multiSortBy, removeLeadingSlash } from './utils'
 import { env } from './env'
+import { readDocsSnapshot } from './docs-snapshot.server'
 import { fetchWithTimeout } from './outbound-fetch.server'
 
 type FrontMatterValue =
@@ -638,11 +639,35 @@ export async function fetchRemoteRepoRawFile(
   }
 }
 
+function materializeSnapshottedFile(
+  text: string,
+  repoPair: string,
+  ref: string,
+) {
+  try {
+    const frontmatter = extractFrontMatter(text)
+
+    if (!frontmatter.data.ref) {
+      return replaceProjectImageBranch(text, repoPair, ref)
+    }
+  } catch {
+    return text
+  }
+
+  return replaceProjectImageBranch(text, repoPair, ref)
+}
+
 export async function fetchRepoFile(
   repoPair: string,
   ref: string,
   filepath: string,
 ) {
+  const snapshotted = readDocsSnapshot(repoPair, ref, filepath)
+
+  if (snapshotted !== undefined) {
+    return materializeSnapshottedFile(snapshotted, repoPair, ref)
+  }
+
   const key = `${repoPair}:${ref}:${filepath}`
 
   if (shouldUseLocalDocsFiles()) {

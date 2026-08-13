@@ -30,6 +30,7 @@ import {
   type PartnerPlacementContext,
 } from '~/utils/partner-placement'
 import { usePartnerPlacementContext } from '~/utils/usePartnerPlacementContext'
+import { useMounted } from '~/hooks/useMounted'
 import { RecentPostsWidget } from './RecentPostsWidget'
 import { SearchButton } from './SearchButton'
 import { FrameworkSelect, useCurrentFramework } from './FrameworkSelect'
@@ -828,6 +829,7 @@ export function LibraryLayout({
 
   const isNpmStats = matches.some((d) => d.pathname.includes('/docs/npm-stats'))
 
+  const extrasReady = useMounted()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const mobileMenuDialogRef = React.useRef<HTMLDivElement>(null)
   const mobileMenuToggleId = 'docs-mobile-menu-toggle'
@@ -1497,7 +1499,7 @@ export function LibraryLayout({
                 {children}
               </div>
             </div>
-            {!isLandingPage && (
+            {!isLandingPage && extrasReady ? (
               <RightRail
                 breakpoint="md"
                 className="md:w-[220px]"
@@ -1511,7 +1513,7 @@ export function LibraryLayout({
                   <RecentPostsWidget enabled={isDesktopViewport} />
                 </div>
               </RightRail>
-            )}
+            ) : null}
           </div>
         </div>
       </DocNavigationContext.Provider>

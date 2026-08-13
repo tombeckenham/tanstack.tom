@@ -152,7 +152,7 @@ async function readRepoFileOrFallback(
 }
 
 function setDocsCacheHeaders(cdnCacheControl: string) {
-  setResponseHeader('Cache-Control', 'public, max-age=0, must-revalidate')
+  setResponseHeader('Cache-Control', 'public, max-age=31536000, immutable')
   setResponseHeader('Cloudflare-CDN-Cache-Control', cdnCacheControl)
 }
 
@@ -415,7 +415,7 @@ export const fetchDocs = createServerFn({ method: 'GET' })
       frontMatter.userDescription ?? removeMarkdown(frontMatter.excerpt ?? '')
     const keywords = extractFrontMatterKeywords(frontMatter.data.keywords)
 
-    setDocsCacheHeaders('public, max-age=60, stale-while-revalidate=60')
+    setDocsCacheHeaders('public, max-age=31536000, immutable')
 
     return {
       content: frontMatter.content,
@@ -456,7 +456,7 @@ export const fetchFile = createServerFn({ method: 'GET' })
       throw notFound()
     }
 
-    setDocsCacheHeaders('public, max-age=300, stale-while-revalidate=300')
+    setDocsCacheHeaders('public, max-age=31536000, immutable')
 
     return file
   })
@@ -481,7 +481,7 @@ export const fetchRepoDirectoryContents = createServerFn({
       return null
     }
 
-    setDocsCacheHeaders('public, max-age=300, stale-while-revalidate=300')
+    setDocsCacheHeaders('public, max-age=31536000, immutable')
 
     return githubContents
   })
