@@ -31,6 +31,7 @@ export const Route = createFileRoute(
       docsPath: requestedDocsPath,
       defaultDocs: library.defaultDocs ?? 'overview',
       frameworks: library.frameworks,
+      preRenderMermaid: true,
       redirectFromPaths: docsPath
         ? [requestedDocsPath, `${framework}/${docsPath}`]
         : [requestedDocsPath],

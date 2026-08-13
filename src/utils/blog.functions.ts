@@ -1,5 +1,5 @@
 import { notFound, redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { setResponseHeaders } from '@tanstack/react-start/server'
 import { allPosts } from 'content-collections'
 import * as v from 'valibot'
@@ -18,6 +18,7 @@ import {
   isPublishedDateReleased,
 } from '~/utils/blog-format'
 import { getExternalBlogPosts } from '~/utils/external-blog-posts.server'
+import { hasMermaidFence } from '~/utils/mermaid-ssr'
 import { buildRedirectManifest } from './redirects'
 
 export type RecentPost = Pick<
@@ -31,6 +32,10 @@ export type RecentPost = Pick<
   | 'externalUrl'
   | 'source'
 >
+
+const loadMermaidServerModule = createServerOnlyFn(
+  () => import('./mermaid.server'),
+)
 
 const blogRedirectManifest = buildRedirectManifest(
   allPosts.flatMap((post) =>
@@ -117,11 +122,15 @@ export const fetchBlogPost = createServerFn({ method: 'GET' })
       }),
     )
 
+    const postContent = hasMermaidFence(post.content)
+      ? (await loadMermaidServerModule()).preRenderMermaidMarkdown(post.content)
+      : post.content
+
     const blogContent = `<small><em>by ${formatAuthors(post.authors)} on ${formatPublishedDate(
       post.published || '1970-01-01',
     )}.</em></small>
 
-${post.content}`
+${postContent}`
 
     const isUnpublished = post.draft || !isPublishedDateReleased(post.published)
 
